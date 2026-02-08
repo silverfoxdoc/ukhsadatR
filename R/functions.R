@@ -102,21 +102,18 @@ get_paginated_data <- function(
         ))
       }
 
-      if (is.null(value)) {
-        stop(sprintf(
-          "No '%s' entered. Available options:\n\n%s",
-          label,
-          paste(options, collapse = "\n")
-        ))
-      }
+      # If the value is NULL or doesn't match options, show the menu for selection
+      if (is.null(value) || !value %in% options) {
+        message(sprintf("No valid %s entered.\n", label))
+        selected_index <- menu(options, title = paste("Select a", label))
 
-      if (!value %in% options) {
-        stop(sprintf(
-          "Invalid %s: '%s'. Available options:\n\n%s",
-          label,
-          value,
-          paste(options, collapse = "\n")
-        ))
+      if (selected_index == 0) {
+        stop("User did not select a valid option. Exiting.")
+      }
+      
+      value <- options[selected_index]
+        
+      cat("\n")
       }
 
       return(value)
@@ -173,7 +170,23 @@ get_paginated_data <- function(
     message("! Could not retrieve data from UKHSA API: ", conditionMessage(e))
   })
 
-  result
+  full_function_call <- paste0(
+    "get_data(",
+    "theme = '", theme, "', ",
+    "sub_theme = '", sub_theme, "', ",
+    "topic = '", topic, "', ",
+    "geography_type = '", geography_type, "', ",
+    "geography = '", geography, "', ",
+    "metric = '", metric, "')"
+  )
+  
+  # Use on.exit to print the function call after the function exits
+      cat("\nFull function call for later use is:\n")
+      message(full_function_call)
+      cat("\n")
+
+  invisible(result)
+
 }
 
 
